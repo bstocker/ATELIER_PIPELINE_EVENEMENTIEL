@@ -9,6 +9,21 @@ Votre équipe va construire, sécuriser, observer et mettre en production une **
 
 Chaque membre possède **une brique** et en est responsable. Aucune brique ne fonctionne seule : le système ne passe au vert que si **toute l'équipe** a livré, relu et intégré son travail.
 
+### 📖 Le contexte
+
+> **École Nova** (école fictive) reçoit chaque année plus de 3 000 **rapports de stage** déposés par ses étudiants. Jusqu'ici, ils arrivaient par e-mail : pièces jointes perdues, versions modifiées après la date limite, contestations impossibles à trancher (« j'avais bien envoyé la bonne version ! »).
+>
+> La DSI confie à votre équipe la **plateforme de dépôt** :
+>
+> - l'étudiant dépose son fichier et reçoit **immédiatement** un numéro de dépôt (`job_id`), même le soir de la date limite, quand des centaines de rapports arrivent en même temps ;
+> - en arrière-plan, chaque rapport est **archivé** (S3) et **contrôlé** : nombre de lignes, de mots et d'octets (un rapport de 12 mots est suspect) et une **empreinte SHA-256**, qui prouve plus tard que le fichier n'a pas été modifié depuis le dépôt ;
+> - l'étudiant comme le service des stages consultent l'**état du dépôt** (`PENDING`, `DONE`, `FAILED`) ;
+> - un fichier illisible ne doit **jamais** bloquer les autres dépôts : il est mis de côté pour examen (DLQ).
+>
+> La DSI n'a pas encore de compte AWS : tout est développé et testé sur **Floci**, qui émule S3, SQS et DynamoDB. Elle exige un service **sécurisé** (images minimales, non-root, secrets), **observable** (tableaux de bord pour le pic de la date limite), **livré par une CI** et **mis à jour sans coupure**.
+>
+> Votre équipe : un·e développeur·se **API** (le guichet de dépôt), un·e développeur·se **Worker** (le contrôle des rapports), un·e ingénieur·e **Plateforme** (l'infrastructure) et un·e ingénieur·e **CI & Ops** (la chaîne de livraison et la supervision).
+
 ### Vous connaissez déjà…
 
 | Atelier précédent | Ce que vous réutilisez ici |
