@@ -2,9 +2,6 @@
 
 [![ci](https://github.com/<owner>/<repo>/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/<owner>/<repo>/actions/workflows/ci.yml)
 
-> **Public :** M2 Informatique · module *Orchestration et Conteneurisation Avancée* · **Durée :** 5 h (4 h à 6 h avec les bonus)
-> **Équipes :** 4 étudiants (3 possible) · **Environnement :** GitHub Codespaces uniquement
-
 Votre équipe va construire, sécuriser, observer et mettre en production une **mini-plateforme de traitement de fichiers pilotée par événements**, sur une infrastructure AWS **émulée localement par [Floci](https://github.com/floci-io/floci)** (le remplaçant libre de LocalStack).
 
 Chaque membre possède **une brique** et en est responsable. Aucune brique ne fonctionne seule : le système ne passe au vert que si **toute l'équipe** a livré, relu et intégré son travail.
