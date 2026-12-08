@@ -104,6 +104,17 @@ grep -rn "TODO(api)" .        # remplacez api par votre rôle
 1. **Un rôle = un propriétaire.** `.github/CODEOWNERS` attribue chaque dossier ; vous pouvez toucher aux fichiers des autres, mais c'est **leur** review qui compte.
 2. **Interdiction de pousser sur `main`.** Une branche par tâche (`feat/api-upload`, `fix/worker-dlq`…), puis une Pull Request.
 3. **Chaque PR** : remplit le template, contient `Closes #<issue>`, a **≥ 1 review approuvée** et une **CI verte** avant le merge.
+   **Aucun merge sans relecture**, même pour le propriétaire du dépôt : il est *Admin* et GitHub lui propose de contourner la protection (case *« Merge without waiting for requirements to be met »*, ou `gh pr merge --admin`). **Ne le faites jamais** : chaque PR mergée sans approbation d'un coéquipier est signalée à l'enseignant.
+
+   <details><summary>Comment faire relire une PR ?</summary>
+
+   - L'**auteur** ne peut pas approuver sa propre PR (GitHub ne propose alors que *Comment*) : c'est normal, il faut un **coéquipier**.
+   - L'auteur choisit un relecteur : 🌐 sur la PR, *Reviewers* (colonne de droite) → un membre de l'équipe, idéalement le propriétaire du dossier dans `CODEOWNERS`. Ou 💻 `gh pr edit <n> --add-reviewer <login>`.
+   - Le **relecteur** ouvre l'onglet *Files changed*, commente si besoin, puis *Review changes* → **Approve** (ou *Request changes*). Ou 💻 `gh pr review <n> --approve --body "Relu : … vérifié avec …"`.
+   - Un coéquipier n'apparaît pas dans *Reviewers* ? Il n'a pas encore **accepté l'invitation** de collaborateur (🌐 lien reçu par e-mail ou `https://github.com/<owner>/<repo>/invitations`), ou il n'a pas été invité avec le rôle **Write** (*Settings → Collaborators*).
+   - Une fois l'approbation et les checks verts, n'importe qui merge avec le bouton vert, sans contournement (💻 `gh pr merge <n> --merge --delete-branch`, **sans** `--admin`).
+
+   </details>
 4. **Commits conventionnels**, avec le rôle en *scope* (vérifié par la CI) :
    ```text
    type(scope): message
