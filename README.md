@@ -140,6 +140,14 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
    ```
    > [!NOTE]
    > Pour l'instant seul `hygiene` est exigé : la CI complète (`ci-ok`) ne peut pas être verte tant que les briques ne sont pas codées. Vous l'ajouterez en **séquence 2**. Le check n'est proposé par GitHub qu'après une première exécution du workflow. Si l'appel échoue (dépôt privé sans offre Team, ou token du Codespace sans droit admin), faites-le dans 🌐 *Settings → Branches → Add rule* ou faites `gh auth login` avec votre propre compte.
+5. 💻 Créez l'issue que fermeront les PR de la séquence 0 (toute PR doit contenir `Closes #<issue>`) :
+   ```bash
+   gh issue create --title "Constituer l'équipe" --body "Chaque membre ajoute sa ligne dans EQUIPE.md, son placeholder CODEOWNERS et sa fiche equipe/<login>.md."
+   ```
+   C'est la première issue du dépôt : elle porte le numéro **#1**.
+
+> [!WARNING]
+> **Ne forkez pas** le dépôt de l'équipe : travaillez directement dedans (vous êtes collaborateurs). Les PR venant d'un fork attendent une approbation manuelle avant que la CI ne tourne, et ne comptent pas comme les autres dans la notation.
 
 ### 0.2 Chacun son Codespace (tout le monde)
 
@@ -157,8 +165,12 @@ git switch -c chore/team-<login>
 cp equipe/_exemple.md equipe/<login>.md        # puis complétez-la
 # Remplacez VOTRE ligne dans EQUIPE.md et VOTRE placeholder @LOGIN_… dans .github/CODEOWNERS
 git add -A && git commit -m "chore(team): add <login> as <rôle>"
-git push -u origin HEAD && gh pr create --fill
+git push -u origin HEAD
+gh pr create --title "chore(team): add <login> as <rôle>" --body "Closes #1"
 ```
+
+> [!IMPORTANT]
+> Le check `hygiene` vérifie chaque PR : **tous** ses commits au format `type(scope): message` (pas de commit « Update … » fait depuis l'interface web de GitHub) et `Closes #<issue>` dans la description. S'il est rouge, lisez son log : il affiche le commit fautif et la commande pour corriger. La description d'une PR se modifie après coup (🌐 *Edit* sur la PR, ou `gh pr edit --body "Closes #1"`) et le check repart tout seul.
 
 Faites relire votre PR par un autre membre, puis mergez. Conflits sur `EQUIPE.md` ? C'est normal et formateur : `git pull --rebase origin main`, résolvez, poussez.
 
