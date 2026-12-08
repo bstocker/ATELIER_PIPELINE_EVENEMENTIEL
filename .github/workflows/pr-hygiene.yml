@@ -23,12 +23,15 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          re='^(feat|fix|docs|test|refactor|chore|ci|perf)\((api|worker|infra|ci|ops|docs|team)\)!?: .{3,}'
+          # pas de « ^ » dans re : il est concaténé après le hash (GNU grep n'y verrait plus une ancre)
+          re='(feat|fix|docs|test|refactor|chore|ci|perf)\((api|worker|infra|ci|ops|docs|team)\)!?: .{3,}'
           bad=$(git log --no-merges --format='%h %s' "$BASE..$HEAD" | grep -Ev "^[0-9a-f]+ $re" || true)
           if [ -n "$bad" ]; then
             echo "::error::Commits non conformes (attendu : type(scope): message) :"
             echo "$bad"
-            echo "Corrigez avec : git rebase -i (reword) puis git push --force-with-lease"
+            echo "Corrigez (regroupe la branche en un seul commit) :"
+            echo "  git fetch origin && git reset --soft origin/main"
+            echo "  git commit -m 'chore(team): add <login> as <rôle>' && git push --force-with-lease"
             exit 1
           fi
           echo "✅ Tous les commits respectent la convention"
