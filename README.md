@@ -148,6 +148,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 
 > [!WARNING]
 > **Ne forkez pas** le dépôt de l'équipe : travaillez directement dedans (vous êtes collaborateurs). Les PR venant d'un fork attendent une approbation manuelle avant que la CI ne tourne, et ne comptent pas comme les autres dans la notation.
+> De même, **pas de branche `develop`** : toutes les PR visent `main` (c'est elle qui est protégée, déployée et notée).
 
 ### 0.2 Chacun son Codespace (tout le monde)
 

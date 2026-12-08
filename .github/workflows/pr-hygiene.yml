@@ -2,8 +2,8 @@
 name: pr-hygiene
 
 on:
+  # toutes les PR, quelle que soit la branche cible (main, develop…)
   pull_request:
-    branches: [main]
     types: [opened, edited, synchronize, reopened]
 
 permissions:
