@@ -50,14 +50,20 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          left=$(grep -n '@LOGIN_' .github/CODEOWNERS EQUIPE.md || true)
-          [ -z "$left" ] && { echo "✅ Aucun placeholder"; exit 0; }
-          # Séquence 0 : les PR qui remplissent ces fichiers ont le droit d'en laisser
-          if git diff --name-only "$BASE" HEAD | grep -Eqx '\.github/CODEOWNERS|EQUIPE\.md'; then
+          files=".github/CODEOWNERS EQUIPE.md"
+          # BASE...HEAD = seulement ce que la branche modifie (pas ce que main a reçu depuis)
+          if git diff --name-only "$BASE"...HEAD | grep -Eqx '\.github/CODEOWNERS|EQUIPE\.md'; then
+            # Séquence 0 : une PR qui remplit l'équipe a le droit de laisser les lignes des autres
+            # shellcheck disable=SC2086
+            left=$(grep -n '@LOGIN_' $files || true)
+            [ -z "$left" ] && { echo "✅ Aucun placeholder"; exit 0; }
             echo "::warning::Placeholders restants (toléré dans une PR qui modifie l'équipe) :"
             echo "$left"
           else
-            echo "::error::Placeholders @LOGIN_ restants : terminez la séquence 0"
+            # Les autres PR ne touchent pas à l'équipe : après le merge, ce sont les fichiers de main qui comptent
+            left=$(for f in $files; do git show "$BASE:$f" | grep -n '@LOGIN_' | sed "s|^|$f (main):|"; done || true)
+            [ -z "$left" ] && { echo "✅ Aucun placeholder sur main"; exit 0; }
+            echo "::error::Placeholders @LOGIN_ restants sur main : terminez la séquence 0"
             echo "$left"
             exit 1
           fi
