@@ -367,3 +367,15 @@ L'enseignant va **injecter une panne** dans votre dépôt ou votre « production
 ## 🧯 Dépannage
 
 Voir [`docs/DEPANNAGE.md`](docs/DEPANNAGE.md) : Codespaces, ports, Floci, Swarm, CI.
+
+
+
+
+gh api -X PUT "repos/Matt-fibonnacci/ATELIER_PIPELINE_EVENEMENTIEL/branches/main/protection" --input - <<'EOF'
+{
+  "required_status_checks": { "strict": false, "contexts": ["hygiene"] },
+  "enforce_admins": false,
+  "required_pull_request_reviews": { "required_approving_review_count": 1, "dismiss_stale_reviews": true },
+  "restrictions": null
+}
+EOF
