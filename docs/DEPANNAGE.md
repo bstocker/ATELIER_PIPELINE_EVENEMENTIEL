@@ -52,7 +52,16 @@ Commencez toujours par : `docker compose ps -a` puis `docker compose logs <servi
 | Symptôme | Cause probable | Solution |
 |---|---|---|
 | `pr-hygiene` rouge : commits non conformes | message hors convention | `git rebase -i origin/main` → `reword` → `git push --force-with-lease` |
-| `pr-hygiene` rouge : `Closes #` absent | description de PR | éditer la description, le job se relance |
+| `pr-hygiene` rouge : `Closes #` absent | description de PR (ligne du template non remplie, `Closes #NUMERO_5`…) | éditer la description : `Closes #12` (chiffres seuls), le job se relance |
+| `pr-hygiene` rouge : « #N est une Pull Request » | le numéro de la PR au lieu de celui de l'issue | `Closes #<numéro de l'issue>` (onglet *Issues*) ; séquence 0 : `Refs #1` |
+| `pr-hygiene` rouge : « cette PR vient d'un fork » | invitation de collaborateur non acceptée | accepter l'invitation, pousser la branche dans le dépôt de l'équipe, rouvrir la PR |
+| `pr-hygiene` toujours rouge après le merge des PR d'équipe | ancien résultat | il se relance seul (workflow `hygiene-rerun`) ; sinon *Re-run jobs* sur la PR |
+| PR mergée alors que `hygiene` était rouge | `hygiene` n'est pas un check obligatoire de `main` | refaire la commande de protection de la séquence 0.1 ; `./scripts/check.sh team` le vérifie |
+| `pr-hygiene` rouge : « n'est pas un login GitHub » | placeholder mal remplacé (`@alice_API`, prénom, login sans `@`) | tout le jeton `@LOGIN_…` devient `@<login exact>` (README 0.3) |
+| `pr-hygiene` rouge : « Votre login … n'est pas dans EQUIPE.md / CODEOWNERS » | ligne de l'équipe ou placeholder oublié | remplacez **votre** ligne de `EQUIPE.md` et **tous** vos placeholders de CODEOWNERS (lignes communes comprises) |
+| `pr-hygiene` rouge : « ce compte GitHub n'existe pas » | faute de frappe dans un login | `gh api users/<login>` ; votre login exact : `gh api user -q .login` |
+| `pr-hygiene` rouge : « Placeholders @LOGIN_ restants sur main » | une PR 0.3 n'est pas encore mergée | mergez toutes les PR d'équipe : le check se relance ensuite tout seul |
+| `pr-hygiene` rouge : « Validé par » | contrat pas validé par les 4 rôles, ou ligne supprimée | gardez la ligne « Validé par » ; chaque rôle remplace sa case ☐ par ☑ |
 | Upload SARIF en échec | code scanning désactivé (dépôt privé) | dépôt public, ou ignorer (l'étape est `continue-on-error`) |
 | Push GHCR `denied` | permissions du token | `permissions: packages: write` sur le job, et *Settings → Actions → Workflow permissions* |
 | e2e rouge en CI mais vert en local | ordre de démarrage, timeout | lire l'étape « Logs en cas d'échec » ; `--wait-timeout` |

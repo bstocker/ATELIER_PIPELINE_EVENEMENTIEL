@@ -2,7 +2,9 @@
 
 <!-- Pourquoi cette PR ? Quel problème résout-elle ? -->
 
-Closes #
+<!-- Obligatoire (vérifié par hygiene) : remplacez la ligne ci-dessous par « Closes #<numéro de l'issue> »,
+     par exemple Closes #12. Séquence 0, PR d'équipe : « Refs #1 ». -->
+Closes #<numéro de l'issue>
 
 ## Ce qui change
 

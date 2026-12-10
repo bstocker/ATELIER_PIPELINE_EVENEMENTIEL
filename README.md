@@ -103,7 +103,7 @@ grep -rn "TODO(api)" .        # remplacez api par votre rôle
 
 1. **Un rôle = un propriétaire.** `.github/CODEOWNERS` attribue chaque dossier ; vous pouvez toucher aux fichiers des autres, mais c'est **leur** review qui compte.
 2. **Interdiction de pousser sur `main`.** Une branche par tâche (`feat/api-upload`, `fix/worker-dlq`…), puis une Pull Request.
-3. **Chaque PR** : remplit le template, contient `Closes #<issue>`, a **≥ 1 review approuvée** et une **CI verte** avant le merge.
+3. **Chaque PR** : remplit le template, contient `Closes #<issue>` (une **issue**, pas le numéro d'une PR), a **≥ 1 review approuvée** et une **CI verte** avant le merge.
    **Aucun merge sans relecture**, même pour le propriétaire du dépôt : il est *Admin* et GitHub lui propose de contourner la protection (case *« Merge without waiting for requirements to be met »*, ou `gh pr merge --admin`). **Ne le faites jamais** : chaque PR mergée sans approbation d'un coéquipier est signalée à l'enseignant.
 
    <details><summary>Comment faire relire une PR ?</summary>
@@ -151,11 +151,11 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
    ```
    > [!NOTE]
    > Pour l'instant seul `hygiene` est exigé : la CI complète (`ci-ok`) ne peut pas être verte tant que les briques ne sont pas codées. Vous l'ajouterez en **séquence 2**. Le check n'est proposé par GitHub qu'après une première exécution du workflow. Si l'appel échoue (dépôt privé sans offre Team, ou token du Codespace sans droit admin), faites-le dans 🌐 *Settings → Branches → Add rule* ou faites `gh auth login` avec votre propre compte.
-5. 💻 Créez l'issue que fermeront les PR de la séquence 0 (toute PR doit contenir `Closes #<issue>`) :
+5. 💻 Créez l'issue à laquelle se rattachent les PR de la séquence 0 (elles contiendront `Refs #1`) :
    ```bash
    gh issue create --title "Constituer l'équipe" --body "Chaque membre ajoute sa ligne dans EQUIPE.md, son placeholder CODEOWNERS et sa fiche equipe/<login>.md."
    ```
-   C'est la première issue du dépôt : elle porte le numéro **#1**.
+   C'est la première issue du dépôt : elle porte le numéro **#1**. Les PR d'équipe la **référencent** (`Refs #1`) sans la fermer : `Closes #1` la fermerait dès la première PR mergée. Vous la fermerez vous-même quand **tous** les membres seront inscrits (`gh issue close 1`).
 
 > [!WARNING]
 > **Ne forkez pas** le dépôt de l'équipe : travaillez directement dedans (vous êtes collaborateurs). Les PR venant d'un fork attendent une approbation manuelle avant que la CI ne tourne, et ne comptent pas comme les autres dans la notation.
@@ -170,7 +170,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 
 ### 0.3 Votre première PR (tout le monde)
 
-💻 Chacun, sur **sa** branche :
+💻 Chacun, sur **sa** branche. `<login>` est votre **login GitHub exact** (celui de l'URL `github.com/<login>`, affiché par `gh api user -q .login`), pas votre prénom :
 
 ```bash
 git switch -c chore/team-<login>
@@ -178,19 +178,35 @@ cp equipe/_exemple.md equipe/<login>.md        # puis complétez-la
 # Remplacez VOTRE ligne dans EQUIPE.md et VOTRE placeholder @LOGIN_… dans .github/CODEOWNERS
 git add -A && git commit -m "chore(team): add <login> as <rôle>"
 git push -u origin HEAD
-gh pr create --title "chore(team): add <login> as <rôle>" --body "Closes #1"
+gh pr create --title "chore(team): add <login> as <rôle>" --body "Refs #1"
 ```
 
+C'est **tout le jeton** `@LOGIN_…` qui est remplacé, suffixe compris. Exemple pour `alice-m`, rôle API :
+
+| Fichier | ❌ Faux | ✅ Juste |
+|---|---|---|
+| `.github/CODEOWNERS` | `@alice-m_API` · `@Alice` (prénom) · `alice-m` (sans `@`) | `/api/   @alice-m` |
+| `EQUIPE.md` | `\| @LOGIN_API \| API \| Alice Martin \|` | `\| @alice-m \| API \| Alice Martin \|` |
+| fiche | `equipe/Alice.md` | `equipe/alice-m.md` |
+
+N'oubliez pas les lignes communes de CODEOWNERS (`/docs/`, `/tests/`, `/RENDU.md`) : remplacez-y **votre** placeholder aussi.
+
 > [!IMPORTANT]
-> Le check `hygiene` vérifie chaque PR : **tous** ses commits au format `type(scope): message` (pas de commit « Update … » fait depuis l'interface web de GitHub) et `Closes #<issue>` dans la description. S'il est rouge, lisez son log : il affiche le commit fautif et la commande pour corriger. La description d'une PR se modifie après coup (🌐 *Edit* sur la PR, ou `gh pr edit --body "Closes #1"`) et le check repart tout seul.
+> Le check `hygiene` vérifie chaque PR : **tous** ses commits au format `type(scope): message` (pas de commit « Update … » fait depuis l'interface web de GitHub) et `Closes #<issue>` (ou `Refs #1`) dans la description, qui doit viser une **issue** existante. Il refuse les PR venant d'un fork. Sur une PR d'équipe, il vérifie aussi que vos logins existent sur GitHub, que **votre** login figure dans `EQUIPE.md` et `CODEOWNERS` et que `equipe/<login>.md` existe. S'il est rouge, lisez son log : il affiche le commit fautif et la commande pour corriger. La description d'une PR se modifie après coup (🌐 *Edit* sur la PR, ou `gh pr edit --body "Refs #1"`) et le check repart tout seul. Il se relance aussi tout seul après chaque merge sur `main`.
 
 Faites relire votre PR par un autre membre, puis mergez. Conflits sur `EQUIPE.md` ? C'est normal et formateur : `git pull --rebase origin main`, résolvez, poussez.
 
+> [!NOTE]
+> Sur ces PR, le workflow `ci` est **vert** : une PR qui ne touche que l'équipe ou la documentation (`EQUIPE.md`, `equipe/`, `CODEOWNERS`, `docs/`, `README.md`, `RENDU.md`) ne relance pas lint et tests. Sur les autres PR, et sur `main`, `ci` reste **rouge** tant que les briques ne sont pas codées (tests unitaires des stubs, hadolint) : c'est normal en séquences 0 et 1, seul `hygiene` est exigé.
+
 ### 0.4 Le contrat d'interface (toute l'équipe, 15 min)
 
-1. 🌐 *Issues → New issue →* **📜 Contrat d'interface**.
+> [!IMPORTANT]
+> Commencez **après le merge de toutes les PR 0.3**. Tant qu'il reste un `@LOGIN_` sur `main`, `hygiene` refuse toute PR qui ne modifie pas l'équipe, celle du contrat comprise. Ne contournez pas : terminez d'abord la 0.3. Vous pouvez rédiger le contrat en attendant, mais n'ouvrez la PR qu'ensuite.
+
+1. 🌐 **Une seule personne** crée l'issue : *Issues → New issue →* **📜 Contrat d'interface**. Les autres la **commentent**, sans en créer une autre.
 2. Ensemble, remplissez `docs/CONTRAT.md` (bucket, queue, DLQ, table, format du message SQS, item DynamoDB, routes, métriques, secrets). Une personne ouvre la PR, **chacun la relit**.
-3. Chaque membre commente l'issue « ✅ validé pour le rôle … ». La PR `Closes #<issue>`.
+3. Chaque membre commente l'issue « ✅ validé pour le rôle … » et coche **sa** case « Validé par » dans `docs/CONTRAT.md` (☐ → ☑). La PR `Closes #<issue>` : ne la mergez qu'une fois les **4 rôles** validés.
 4. Créez une **issue par grosse tâche** de chaque rôle (au moins 4 au total) : elles seront fermées par vos PR.
 
 > ✅ **Checkpoint 0** — `./scripts/check.sh team` : `EQUIPE.md` rempli, fiches présentes, plus de `@LOGIN_` dans CODEOWNERS. Le contrat est mergé.
@@ -262,7 +278,7 @@ flowchart LR
 | `scan` | `aquasecurity/trivy-action` épinglé, SARIF dans l'onglet *Security*, puis **bloquant** : `severity: CRITICAL`, `ignore-unfixed: true`, `exit-code: 1` |
 | `e2e` | `docker compose up -d --build --wait` → `tests/e2e.sh` → logs si échec → `down -v` |
 | `push` | **uniquement sur `main`** après e2e vert : `ghcr.io/<owner>/<repo>/api` et `/worker`, tags `sha-xxxxxxx` + `latest` (semver sur tag `v*`) |
-| `ci-ok` | agrège les résultats : c'est **le** check obligatoire de `main` |
+| `ci-ok` | agrège les résultats : c'est **le** check obligatoire de `main` (fourni, avec le job `changes` qui le rend vert sur les PR équipe/doc) |
 
 - **Tout le monde** : lancez `tests/e2e.sh` en local avant de pousser ; corrigez ce que la CI révèle **dans la PR du rôle concerné**.
 - **API & Worker** : faites passer `ruff` et `hadolint` sur vos fichiers.
