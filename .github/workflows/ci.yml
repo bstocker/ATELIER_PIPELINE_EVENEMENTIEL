@@ -17,7 +17,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Une PR qui ne touche que l'équipe ou la doc ne relance pas lint, tests, build… :
+  # ci-ok est alors vert sans eux. Sur main et les tags, tout tourne toujours.
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only "$BASE"...HEAD)
+            docs='^(EQUIPE\.md|README\.md|RENDU\.md|equipe/.*|docs/.*|\.github/CODEOWNERS|\.github/ISSUE_TEMPLATE/.*|\.github/pull_request_template\.md)$'
+            if [ -n "$files" ] && ! grep -Evq "$docs" <<<"$files"; then code=false; fi
+            echo "Fichiers modifiés :"; echo "$files"
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   lint:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
@@ -36,6 +62,8 @@ jobs:
           done
 
   unit-tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -61,16 +89,25 @@ jobs:
   #   push  : uniquement sur main (et tags v*), après e2e : ghcr.io/<owner>/<repo>/api et /worker,
   #           tags sha-<court> et latest (semver sur tag v*) via docker/metadata-action.
   #   Doc : https://docs.docker.com/build/ci/github-actions/
+  #   Chaque nouveau job dépend (directement ou non) de lint / unit-tests : il est donc sauté avec
+  #   eux sur une PR équipe/doc. Ajoutez-le aussi dans les needs de ci-ok.
 
   # Job unique à rendre obligatoire dans la protection de main (séquence 2).
   ci-ok:
     if: always()
-    needs: [lint, unit-tests]
+    needs: [changes, lint, unit-tests]
     runs-on: ubuntu-24.04
     steps:
       - name: Tous les jobs requis sont verts
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
         run: |
           echo "Résultats : $RESULTS"
+          [ "$CHANGES" = success ] || exit 1
+          if [ "$CODE" = false ]; then
+            echo "PR équipe/doc uniquement : lint, tests, build… non requis"
+            exit 0
+          fi
           for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done
