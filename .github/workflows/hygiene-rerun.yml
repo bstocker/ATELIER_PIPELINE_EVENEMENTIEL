@@ -1,11 +1,14 @@
-# Quand main change (ex. : la dernière PR d'équipe est mergée), relance le check `hygiene`
-# des PR ouvertes qui étaient rouges : il relit l'état actuel de main (placeholders…).
+# Quand main change (ex. : la dernière PR d'équipe est mergée) ou qu'une issue est créée
+# (ex. : « Constituer l'équipe » créée après les PR qui la référencent), relance le check
+# `hygiene` des PR ouvertes qui étaient rouges : il relit l'état actuel de main et des issues.
 # Propriétaire : rôle CI & Ops (voir .github/CODEOWNERS)
 name: hygiene-rerun
 
 on:
   push:
     branches: [main]
+  issues:
+    types: [opened, reopened]
 
 permissions:
   actions: write

@@ -7,3 +7,7 @@ __pycache__/
 *.tar
 .env
 rapports/
+# sauvegardes d'éditeurs (nano, vim, emacs)
+*.save
+*.swp
+*~

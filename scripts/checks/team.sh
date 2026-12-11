@@ -44,6 +44,16 @@ hygiene_required() {
   gh api "repos/$REPO/rules/branches/main" 2>/dev/null \
     | jsonq "any(c.get('context') == 'hygiene' for r in d if r.get('type') == 'required_status_checks' for c in r.get('parameters', {}).get('required_status_checks', []))"
 }
+# Chaque PR mergée a été approuvée par quelqu'un d'autre que son auteur (pas de merge en contournant la protection)
+merged_with_approval() {
+  merged_prs | jsonq "all(any(r['state'] == 'APPROVED' and r['author']['login'] != p['author']['login']
+    for r in p.get('reviews', [])) for p in d)"
+}
+# Approbations commentées : ≥ 80 % font au moins 20 caractères hors espaces (un « LGTM » seul ne compte pas)
+reviews_substantial() {
+  merged_prs | jsonq "(lambda a: not a or sum(len(''.join(r.get('body', '').split())) >= 20 for r in a) >= 0.8 * len(a))(
+    [r for p in d for r in p.get('reviews', []) if r['state'] == 'APPROVED'])"
+}
 everyone_merged_and_reviewed() {
   local logins; logins=$(team_logins | tr '\n' ' ')
   merged_prs | jsonq "all(
@@ -71,6 +81,8 @@ check_team() {
       skip "main protégée" "droits insuffisants pour lire la protection"
     fi
     check "Chaque membre a ≥ 1 PR mergée et ≥ 1 review" "gh pr list --state merged" everyone_merged_and_reviewed
+    check "Aucune PR mergée sans l'approbation d'un coéquipier" "jamais de merge « bypass » ni gh pr merge --admin" merged_with_approval
+    check "Approbations commentées (≥ 80 % avec ≥ 20 caractères)" "dites ce que vous avez vérifié et comment, pas « LGTM »" reviews_substantial
   else
     skip "Issues fermées par PR, protection de main, PR et reviews par membre" "gh non authentifié (gh auth login)"
   fi
