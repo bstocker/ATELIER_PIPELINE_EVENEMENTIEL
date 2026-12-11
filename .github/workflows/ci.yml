@@ -54,6 +54,8 @@ jobs:
         run: pip install ruff==0.17.6 && ruff check api worker
       - name: yamllint (compose, stack, workflows)
         run: pip install yamllint==1.38.0 && yamllint compose.yml stack.yml .github/workflows observability
+      - name: Titres Grafana sans accents (proxy Codespaces)
+        run: python3 scripts/grafana-titles.py
       - name: hadolint (Dockerfiles)
         run: |
           for f in api/Dockerfile worker/Dockerfile; do

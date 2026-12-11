@@ -22,6 +22,7 @@ prom_targets() {
   curl -fsS -m 5 http://localhost:9090/api/v1/targets | jsonq "
     {t['labels']['job'] for t in d['data']['activeTargets'] if t['health'] == 'up'} >= {'api', 'worker'}"
 }
+grafana_titles_ascii() { python3 "$ROOT/scripts/grafana-titles.py" "$ROOT/observability/grafana/dashboards"; }
 grafana_datasource() { curl -fsS -m 5 -u admin:admin "$GRAFANA/api/datasources/uid/prometheus" | jsonq "d.get('type') == 'prometheus'"; }
 grafana_panels() { # au moins un dashboard provisionné avec >= 4 panels (rows comprises)
   local uid
@@ -40,6 +41,7 @@ check_ops() {
   check "Scan Trivy bloquant (CRITICAL, exit-code 1)" "aquasecurity/trivy-action avec exit-code: 1" trivy_blocking
   check "Job e2e : docker compose + tests/e2e.sh" "docker compose up -d --build --wait puis tests/e2e.sh" e2e_job
   check "Push GHCR uniquement depuis main" "if: github.ref == 'refs/heads/main'" push_ghcr
+  check "Grafana : titres du dashboard sans accents (ASCII)" "python3 scripts/grafana-titles.py" grafana_titles_ascii
   if need_stack; then
     check "Prometheus : cibles api et worker UP" "http://localhost:9090/targets" prom_targets
     check "Grafana : datasource Prometheus provisionnée (uid prometheus)" "provisioning/datasources/datasource.yml" grafana_datasource
