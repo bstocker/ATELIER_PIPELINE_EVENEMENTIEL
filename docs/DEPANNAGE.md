@@ -11,6 +11,9 @@ Commencez toujours par : `docker compose ps -a` puis `docker compose logs <servi
 | Le Codespace est très lent / builds interminables | machine 2 cœurs, toute la stack + Swarm | `docker compose down` avant `swarm-up.sh` ; préférer une machine 4 cœurs |
 | « Quota Codespaces épuisé » | Codespaces laissés allumés | [github.com/codespaces](https://github.com/codespaces) → *Stop codespace* en fin de séance |
 | `check.sh` met longtemps la première fois | création du venv pytest dans `~/.cache` | normal, une seule fois |
+| `gh api …/protection` : `Resource not accessible by integration` (403) | `gh` utilise le jeton du Codespace, sans droit admin | propriétaire du dépôt : `unset GITHUB_TOKEN && gh auth login`, ou 🌐 *Settings → Branches → Add classic branch protection rule* |
+| Grafana : dashboard et dossier présents, mais panels vides ; requêtes `/api/ds/query` en **400** à corps vide (console du navigateur) | titre de dashboard ou de panel **accentué** : Grafana l'envoie dans les en-têtes `X-Dashboard-Title` / `X-Panel-Title`, que le proxy des ports Codespaces rejette (Grafana, lui, les accepte : `curl` sur `localhost:3000` passe) | titres en ASCII (« Requetes », « Jobs traites ») ; `python3 scripts/grafana-titles.py` liste les titres fautifs |
+| Grafana : ni datasource ni dashboard, `permission denied` dans `docker compose logs grafana` | fichiers d'`observability/` illisibles par l'utilisateur de Grafana (472) | `chmod -R a+rX observability && docker compose up -d --force-recreate grafana` |
 
 ## Floci / AWS
 
@@ -62,6 +65,12 @@ Commencez toujours par : `docker compose ps -a` puis `docker compose logs <servi
 | `pr-hygiene` rouge : « ce compte GitHub n'existe pas » | faute de frappe dans un login | `gh api users/<login>` ; votre login exact : `gh api user -q .login` |
 | `pr-hygiene` rouge : « Placeholders @LOGIN_ restants sur main » | une PR 0.3 n'est pas encore mergée | mergez toutes les PR d'équipe : le check se relance ensuite tout seul |
 | `pr-hygiene` rouge : « Validé par » | contrat pas validé par les 4 rôles, ou ligne supprimée | gardez la ligne « Validé par » ; chaque rôle remplace sa case ☐ par ☑ |
+| `pr-hygiene` rouge : « Contrat d'interface non validé sur main » | PR de code ouverte avant le merge du contrat (séquence 0.4) | mergez d'abord la PR de `docs/CONTRAT.md` validée par les 4 rôles : le check de la PR de code se relance seul |
+| `pr-hygiene` rouge : « votre placeholder @LOGIN_… reste » | placeholder remplacé sur la ligne de votre dossier seulement | remplacez-le aussi dans les lignes communes `/docs/`, `/tests/`, `/RENDU.md` |
+| `pr-hygiene` rouge : « retirez les chevrons » | nom laissé entre `< >` dans `EQUIPE.md` | `\| @alice-m \| API \| Alice Martin \|` |
+| `pr-hygiene` rouge : « @x a disparu » / « fiche d'un coéquipier » | branche partie d'une autre branche, ou conflit résolu en écrasant la ligne d'un coéquipier | repartir de `main` à jour : `git fetch origin && git reset --soft origin/main`, ne garder que **votre** ligne, vos placeholders et **votre** fiche ; départ réel d'un membre : « Retire @x » dans la description |
+| `pr-hygiene` rouge : « #N n'existe pas » alors que l'issue vient d'être créée | résultat calculé avant la création de l'issue | il se relance seul à la création d'une issue (`hygiene-rerun`) ; sinon *Re-run all jobs* |
+| Commentaire « approbation de N caractères » sur une PR | approbation sans explication (« LGTM ») | *Review changes → Comment* : dites ce que vous avez vérifié et comment |
 | Upload SARIF en échec | code scanning désactivé (dépôt privé) | dépôt public, ou ignorer (l'étape est `continue-on-error`) |
 | Push GHCR `denied` | permissions du token | `permissions: packages: write` sur le job, et *Settings → Actions → Workflow permissions* |
 | e2e rouge en CI mais vert en local | ordre de démarrage, timeout | lire l'étape « Logs en cas d'échec » ; `--wait-timeout` |

@@ -122,7 +122,7 @@ grep -rn "TODO(api)" .        # remplacez api par votre rôle
    scope ∈ api, worker, infra, ci, ops, docs, team
    ```
    Exemples : `feat(api): add /status route` · `fix(worker): send poison messages to DLQ` · `ci(ci): add trivy scan`
-5. **Reviews substantielles** : un « LGTM » seul ne compte pas. Posez une question, proposez une amélioration ou dites **ce que vous avez vérifié et comment** (les reviews de moins de 20 caractères sont signalées à l'enseignant).
+5. **Reviews substantielles** : un « LGTM » seul ne compte pas. Posez une question, proposez une amélioration ou dites **ce que vous avez vérifié et comment** (une approbation de moins de 20 caractères, hors espaces, déclenche un rappel automatique sur la PR et est comptée par `./scripts/check.sh team`).
 6. **Le contrat est la loi** : si vous devez changer un nom, un champ ou un code HTTP, c'est une PR sur `docs/CONTRAT.md` relue par les rôles concernés.
 
 Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site github.com.
@@ -135,7 +135,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 
 ### 0.1 Le dépôt de l'équipe (une seule personne : le rôle CI & Ops)
 
-1. 🌐 **`Use this template`** → **`Create a new repository`** → owner : votre compte, visibilité **Public** → **Create**.
+1. 🌐 Sur la page de ce modèle : **`Use this template`** → **`Create a new repository`** → owner : votre compte, visibilité **Public** → **Create**. Pas de *New repository* vide ni de copie à la main : le dépôt doit contenir le code, les workflows et `CODEOWNERS` du modèle.
 2. 🌐 *Settings → Collaborators* : ajoutez les autres membres (rôle **Write**) et **l'enseignant (rôle Admin)** : il en a besoin pour la notation et pour la séquence 4.
 3. 🌐 Dans le README, remplacez `<owner>/<repo>` du badge (dans une PR, plus tard).
 4. 💻 Protégez `main` (PR obligatoire, 1 review, règles d'équipe vérifiées) depuis un Codespace sur ce dépôt :
@@ -150,8 +150,8 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
    EOF
    ```
    > [!NOTE]
-   > Pour l'instant seul `hygiene` est exigé : la CI complète (`ci-ok`) ne peut pas être verte tant que les briques ne sont pas codées. Vous l'ajouterez en **séquence 2**. Le check n'est proposé par GitHub qu'après une première exécution du workflow. Si l'appel échoue (dépôt privé sans offre Team, ou token du Codespace sans droit admin), faites-le dans 🌐 *Settings → Branches → Add rule* ou faites `gh auth login` avec votre propre compte.
-5. 💻 Créez l'issue à laquelle se rattachent les PR de la séquence 0 (elles contiendront `Refs #1`) :
+   > Pour l'instant seul `hygiene` est exigé : la CI complète (`ci-ok`) ne peut pas être verte tant que les briques ne sont pas codées. Vous l'ajouterez en **séquence 2**. Le check n'est proposé par GitHub qu'après une première exécution du workflow. Si l'appel échoue (dépôt privé sans offre Team, ou token du Codespace sans droit admin : `Resource not accessible by integration`), faites-le dans 🌐 *Settings → Branches → Add classic branch protection rule* (cochez *Require a pull request*, 1 approbation, *Require status checks* → `hygiene`), ou connectez-vous avec votre propre compte : `unset GITHUB_TOKEN && gh auth login`, puis relancez la commande.
+5. 💻 Créez l'issue à laquelle se rattachent les PR de la séquence 0 (elles contiendront `Refs #1`), **avant que quiconque n'ouvre de PR** : sinon le n° 1 est pris par une PR et `hygiene` refuse `Refs #1` :
    ```bash
    gh issue create --title "Constituer l'équipe" --body "Chaque membre ajoute sa ligne dans EQUIPE.md, son placeholder CODEOWNERS et sa fiche equipe/<login>.md."
    ```
@@ -189,12 +189,12 @@ C'est **tout le jeton** `@LOGIN_…` qui est remplacé, suffixe compris. Exemple
 | `EQUIPE.md` | `\| @LOGIN_API \| API \| Alice Martin \|` | `\| @alice-m \| API \| Alice Martin \|` |
 | fiche | `equipe/Alice.md` | `equipe/alice-m.md` |
 
-N'oubliez pas les lignes communes de CODEOWNERS (`/docs/`, `/tests/`, `/RENDU.md`) : remplacez-y **votre** placeholder aussi.
+N'oubliez pas les lignes communes de CODEOWNERS (`/docs/`, `/tests/`, `/RENDU.md`) : remplacez-y **votre** placeholder aussi (sinon il reste un `@LOGIN_` sur `main`, et `hygiene` bloque ensuite **toutes** les PR de code de l'équipe).
 
 > [!IMPORTANT]
-> Le check `hygiene` vérifie chaque PR : **tous** ses commits au format `type(scope): message` (pas de commit « Update … » fait depuis l'interface web de GitHub) et `Closes #<issue>` (ou `Refs #1`) dans la description, qui doit viser une **issue** existante. Il refuse les PR venant d'un fork. Sur une PR d'équipe, il vérifie aussi que vos logins existent sur GitHub, que **votre** login figure dans `EQUIPE.md` et `CODEOWNERS` et que `equipe/<login>.md` existe. S'il est rouge, lisez son log : il affiche le commit fautif et la commande pour corriger. La description d'une PR se modifie après coup (🌐 *Edit* sur la PR, ou `gh pr edit --body "Refs #1"`) et le check repart tout seul. Il se relance aussi tout seul après chaque merge sur `main`.
+> Le check `hygiene` vérifie chaque PR : **tous** ses commits au format `type(scope): message` (pas de commit « Update … » fait depuis l'interface web de GitHub) et `Closes #<issue>` (ou `Refs #1`) dans la description, qui doit viser une **issue** existante. Il refuse les PR venant d'un fork. Sur une PR d'équipe, il vérifie aussi que vos logins existent sur GitHub, que **votre** login figure dans `EQUIPE.md` (sans `< >` autour du nom) et remplace **tous** vos placeholders de `CODEOWNERS`, que `equipe/<login>.md` existe, et que la PR ne fait **disparaître aucun coéquipier** (ligne ou fiche). S'il est rouge, lisez son log : il affiche le commit fautif et la commande pour corriger. La description d'une PR se modifie après coup (🌐 *Edit* sur la PR, ou `gh pr edit --body "Refs #1"`) et le check repart tout seul. Il se relance aussi tout seul après chaque merge sur `main`.
 
-Faites relire votre PR par un autre membre, puis mergez. Conflits sur `EQUIPE.md` ? C'est normal et formateur : `git pull --rebase origin main`, résolvez, poussez.
+Faites relire votre PR par un autre membre, puis mergez. Partez toujours de `main` à jour (`git switch main && git pull` avant `git switch -c`), jamais de la branche d'un coéquipier. Conflits sur `EQUIPE.md` ? C'est normal et formateur : `git pull --rebase origin main`, résolvez en **gardant les deux lignes** (la sienne et la vôtre), poussez. Le relecteur vérifie dans *Files changed* qu'aucune ligne d'un coéquipier ne disparaît.
 
 > [!NOTE]
 > Sur ces PR, le workflow `ci` est **vert** : une PR qui ne touche que l'équipe ou la documentation (`EQUIPE.md`, `equipe/`, `CODEOWNERS`, `docs/`, `README.md`, `RENDU.md`) ne relance pas lint et tests. Sur les autres PR, et sur `main`, `ci` reste **rouge** tant que les briques ne sont pas codées (tests unitaires des stubs, hadolint) : c'est normal en séquences 0 et 1, seul `hygiene` est exigé.
@@ -208,6 +208,9 @@ Faites relire votre PR par un autre membre, puis mergez. Conflits sur `EQUIPE.md
 2. Ensemble, remplissez `docs/CONTRAT.md` (bucket, queue, DLQ, table, format du message SQS, item DynamoDB, routes, métriques, secrets). Une personne ouvre la PR, **chacun la relit**.
 3. Chaque membre commente l'issue « ✅ validé pour le rôle … » et coche **sa** case « Validé par » dans `docs/CONTRAT.md` (☐ → ☑). La PR `Closes #<issue>` : ne la mergez qu'une fois les **4 rôles** validés.
 4. Créez une **issue par grosse tâche** de chaque rôle (au moins 4 au total) : elles seront fermées par vos PR.
+
+> [!IMPORTANT]
+> Tant que la ligne « Validé par » de `docs/CONTRAT.md` contient un ☐ sur `main`, `hygiene` refuse toute PR de **code** (`api/`, `worker/`, `infra/`, compose, workflows, `observability/`…) : le contrat d'abord, le code ensuite. Les PR d'équipe et de documentation passent. Les PR de code déjà ouvertes se relancent seules au merge du contrat.
 
 > ✅ **Checkpoint 0** — `./scripts/check.sh team` : `EQUIPE.md` rempli, fiches présentes, plus de `@LOGIN_` dans CODEOWNERS. Le contrat est mergé.
 
@@ -252,7 +255,7 @@ docker compose ps                     # STATUS : healthy ?
 ### Rôle CI & Ops — `.github/workflows/`, `observability/`
 
 1. Prometheus : jobs `api` et `worker` dans `observability/prometheus/prometheus.yml` → 🌐 port 9090, *Status → Targets* tout `UP`.
-2. Dashboard Grafana provisionné (`observability/grafana/dashboards/pipeline.json`) : **≥ 4 panels** utiles (débit d'uploads, requêtes par code HTTP, jobs traités/échoués, latence p95 de traitement…). Construisez-le dans l'UI (admin/admin), puis *Export → JSON* dans le fichier.
+2. Dashboard Grafana provisionné (`observability/grafana/dashboards/pipeline.json`) : **≥ 4 panels** utiles (débit d'uploads, requêtes par code HTTP, jobs traités/échoués, latence p95 de traitement…). Construisez-le dans l'UI (admin/admin), puis *Export → JSON* dans le fichier. **Titres sans accents** (dashboard et panels : « Requetes par code HTTP ») : Grafana les envoie dans des en-têtes HTTP que le proxy des ports Codespaces rejette, et les panels restent vides (vérifié par `python3 scripts/grafana-titles.py`, en CI et par `check.sh ops`).
 3. Commencez `ci.yml` : jobs `build` (images en artefacts) et `scan` (Trivy).
 
 > ✅ **Checkpoint 1** — `docker compose ps` : api, worker, floci `healthy`, init `Exited (0)`. Chaque membre a ≥ 1 PR mergée. `./scripts/check.sh <rôle>` ≥ 70 % pour chaque rôle.
