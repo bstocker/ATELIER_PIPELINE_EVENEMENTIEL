@@ -103,7 +103,7 @@ jobs:
           re='^@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$'
           placeholder='^@LOGIN_(API|WORKER|INFRA|OPS)$'
           err=0
-          fail() { echo "::error::$1"; err=1; }
+          fail() { echo "::error::$*"; err=1; }
           lower() { tr '[:upper:]' '[:lower:]'; }
 
           # Propriétaires de CODEOWNERS (hors commentaires) et 1re colonne du tableau de EQUIPE.md
@@ -172,6 +172,31 @@ jobs:
               fail "Cette PR supprime ou renomme la fiche d'un coéquipier ($old, $st) : ne touchez qu'à equipe/$AUTHOR.md"
           done < <(git diff --name-status -M "$BASE"...HEAD -- equipe/ | grep -E '^(D|R)' || true)
 
+          # Un membre inscrit dont la ligne de EQUIPE.md passe à un autre login (second compte, compte d'un tiers…) :
+          # ses PR et reviews restent sous l'ancien login, et la note en dépend. Départ réel : « Retire @login ».
+          equipe_logins() {
+            grep -E "^$1\|" | grep -Eo '^.\|[[:space:]]*@[A-Za-z0-9-]+' | grep -Eo '@[A-Za-z0-9-]+' \
+              | grep -v '^@LOGIN_' | lower | sort -u || true
+          }
+          old=$(git diff "$BASE"...HEAD -- EQUIPE.md | equipe_logins '-')
+          new=$(git diff "$BASE"...HEAD -- EQUIPE.md | equipe_logins '\+')
+          for l in $old; do
+            grep -qx -- "$l" <<<"$new" && continue      # même membre : nom ou rôle corrigé
+            grep -qx -- "$l" <<<"$allowed" && continue  # départ déclaré
+            fail "EQUIPE.md : la ligne de $l passe à un autre login ($(tr '\n' ' ' <<<"$new"))." \
+              "Gardez un seul compte, celui de vos PR et reviews." \
+              "Départ réel : « Retire $l » dans la description, et prévenez l'enseignant"
+          done
+          # Compte GitHub tout neuf : signalé sans bloquer (un étudiant peut créer son compte le jour même)
+          for l in $new; do
+            created=$(gh api "users/${l#@}" --jq .created_at 2>/dev/null || true)
+            [ -n "$created" ] || continue
+            if [ $(( $(date +%s) - $(date -d "$created" +%s) )) -lt 604800 ]; then
+              echo "::warning::$l : compte GitHub créé le ${created%%T*}." \
+                "Second compte ? Chacun travaille avec un seul login, celui de EQUIPE.md"
+            fi
+          done
+
           [ "$err" = 0 ] && echo "✅ Logins valides et cohérents"
           exit "$err"
 
@@ -194,6 +219,40 @@ jobs:
             exit 1
           fi
           echo "✅ Contrat validé par tous les rôles"
+
+      - name: "Aucune réponse effacée (RENDU.md) ni case décochée (contrat)"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          # Fichiers communs : une branche partie d'un vieux main (ou un conflit mal résolu) remet « … » à la place
+          # de la réponse d'un coéquipier, ou ☐ à la place d'une case cochée. On compare à l'ancêtre commun.
+          mb=$(git merge-base "$BASE" HEAD)
+          count() { git show "$1:$2" 2>/dev/null | grep -c "$3" || true; }
+          err=0
+          if git diff --name-only "$mb" HEAD | grep -qx 'RENDU.md'; then
+            before=$(count "$mb" RENDU.md '^> …$'); after=$(count HEAD RENDU.md '^> …$')
+            if [ "$after" -gt "$before" ]; then
+              echo "::error::RENDU.md : cette PR efface $((after - before)) réponse(s) déjà rédigée(s) (remplacée(s) par « … »)"
+              git diff "$mb" HEAD -- RENDU.md | grep -E '^-> [^…]' | cut -c1-120 | head -10
+              echo "Repartez de main à jour et gardez les réponses des autres :"
+              echo "  git fetch origin && git checkout origin/main -- RENDU.md   # puis remettez VOTRE réponse"
+              err=1
+            fi
+          fi
+          if git diff --name-only "$mb" HEAD | grep -qx 'docs/CONTRAT.md' && ! grep -qi 'revalidation du contrat' <<<"$PR_BODY"; then
+            line_of() { git show "$1:docs/CONTRAT.md" 2>/dev/null | grep -m1 'Validé par' || true; }
+            before=$(line_of "$mb" | grep -o '☑' | wc -l); after=$(line_of HEAD | grep -o '☑' | wc -l)
+            if [ "$after" -lt "$before" ]; then
+              echo "::error::docs/CONTRAT.md : cette PR décoche $((before - after)) validation(s) d'un rôle (☑ → ☐)"
+              echo "avant : $(line_of "$mb")"; echo "après : $(line_of HEAD)"
+              echo "Conflit mal résolu ? Repartez de main : git fetch origin && git checkout origin/main -- docs/CONTRAT.md"
+              echo "Changement volontaire du contrat à faire revalider : écrivez « Revalidation du contrat » dans la description"
+              err=1
+            fi
+          fi
+          [ "$err" = 0 ] && echo "✅ Aucune réponse ni validation effacée"
+          exit "$err"
 
       - name: Plus de placeholder @LOGIN_ dans CODEOWNERS et EQUIPE.md
         env:
