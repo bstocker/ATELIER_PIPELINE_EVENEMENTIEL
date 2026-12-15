@@ -227,9 +227,11 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
-          # Les PR d'équipe et de documentation (dont celle du contrat) passent ; le code attend le contrat
+          # Les PR d'équipe et de documentation (dont celle du contrat) passent ; le code attend le contrat.
+          # Les fichiers de l'enseignant (scripts/sync-template.sh) passent aussi : ce ne sont pas des briques.
           git fetch -q origin "$BASE_REF"
-          docs='^(EQUIPE\.md|README\.md|RENDU\.md|equipe/.*|docs/.*|\.github/CODEOWNERS|\.github/ISSUE_TEMPLATE/.*|\.github/pull_request_template\.md)$'
+          docs='^(EQUIPE\.md|README\.md|RENDU\.md|equipe/.*|docs/.*|\.github/CODEOWNERS|\.github/ISSUE_TEMPLATE/.*|\.github/pull_request_template\.md'
+          docs+='|\.github/workflows/(pr-hygiene|hygiene-rerun|review-hygiene)\.yml|scripts/(check\.sh|checks/.*|grafana-titles\.py|sync-template\.sh))$'
           if ! git diff --name-only "$BASE"...HEAD | grep -Evq "$docs"; then
             echo "PR d'équipe ou de documentation : rien à vérifier"; exit 0
           fi
