@@ -32,8 +32,10 @@ FILES=(
   scripts/check.sh
   scripts/checks
   scripts/grafana-titles.py
+  scripts/incident.sh
   scripts/sync-template.sh
   docs/DEPANNAGE.md
+  docs/INCIDENT.md
 )
 
 die() { echo "❌ $*" >&2; exit 1; }

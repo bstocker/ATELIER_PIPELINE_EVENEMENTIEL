@@ -136,7 +136,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 ### 0.1 Le dépôt de l'équipe (une seule personne : le rôle CI & Ops)
 
 1. 🌐 Sur la page de ce modèle : **`Use this template`** → **`Create a new repository`** → owner : votre compte, visibilité **Public** → **Create**. Pas de *New repository* vide ni de copie à la main : le dépôt doit contenir le code, les workflows et `CODEOWNERS` du modèle.
-2. 🌐 *Settings → Collaborators* : ajoutez les autres membres (rôle **Write**) et **l'enseignant (rôle Admin)** : il en a besoin pour la notation et pour la séquence 4.
+2. 🌐 *Settings → Collaborators* : ajoutez les autres membres (rôle **Write**). L'enseignant n'a pas besoin d'accès : le dépôt est public, il le note à partir de son historique.
 3. 🌐 Dans le README, remplacez `<owner>/<repo>` du badge (dans une PR, plus tard).
 4. 💻 Protégez `main` (PR obligatoire, 1 review, règles d'équipe vérifiées) depuis un Codespace sur ce dépôt :
    ```bash
@@ -352,13 +352,17 @@ Dans Grafana : le débit monte, les **deux** replicas du worker se partagent les
 
 ## Séquence 4 — Incident (30 min)
 
-L'enseignant va **injecter une panne** dans votre dépôt ou votre « production ». Vous ne savez ni quand, ni laquelle.
+Vous déclenchez **vous-mêmes** une panne tirée au sort dans votre « production » : vous ne savez ni laquelle, ni quand elle arrive. Mode d'emploi complet, rôles, indices et exemple de post-mortem : **[`docs/INCIDENT.md`](docs/INCIDENT.md)**.
 
-1. **Détecter** : CI rouge ? service en échec ? jobs bloqués ? alerte dans Grafana ?
-2. 🌐 Ouvrir une issue avec le template **🚨 Incident** ; désigner un responsable.
-3. **Diagnostiquer** ensemble (`docker service ps --no-trunc`, logs, Trivy, `check.sh`…) et noter la chronologie dans l'issue.
-4. **Corriger par une PR** relue (`fix(<scope>): …`, `Closes #<incident>`).
-5. Rédiger le **post-mortem** dans `RENDU.md` (section 6) : sans chercher de coupable, cause racine et actions préventives.
+1. 💻 Stack lancée (`docker compose up -d`), un membre lance `./scripts/incident.sh` ; un autre est **responsable de l'incident**.
+2. **Détecter** : uploads de test réguliers (`./scripts/load.sh 5 1`), Grafana, Prometheus *Targets*, logs.
+3. 🌐 Ouvrir une issue avec le template **🚨 Incident** et noter la chronologie.
+4. **Diagnostiquer** ensemble. Bloqués ? `./scripts/incident.sh hint` (3 indices au maximum, comptés au débrief).
+5. **Réparer**, puis **corriger par une PR** relue qui empêche ou détecte plus tôt la même panne (`fix(<scope>): …`, `Closes #<incident>`).
+6. Rédiger le **post-mortem** dans `RENDU.md` (section 6), puis `./scripts/incident.sh reveal` et `reset`.
+
+> [!TIP]
+> La séquence 5 ne dépend pas de l'incident : si vous bloquez, faites la release en parallèle.
 
 ---
 

@@ -185,7 +185,7 @@ jobs:
             grep -qx -- "$l" <<<"$allowed" && continue  # départ déclaré
             fail "EQUIPE.md : la ligne de $l passe à un autre login ($(tr '\n' ' ' <<<"$new"))." \
               "Gardez un seul compte, celui de vos PR et reviews." \
-              "Départ réel : « Retire $l » dans la description, et prévenez l'enseignant"
+              "Départ réel d'un membre : « Retire $l » dans la description"
           done
           # Compte GitHub tout neuf : signalé sans bloquer (un étudiant peut créer son compte le jour même)
           for l in $new; do
@@ -290,7 +290,7 @@ jobs:
           # Les fichiers de l'enseignant (scripts/sync-template.sh) passent aussi : ce ne sont pas des briques.
           git fetch -q origin "$BASE_REF"
           docs='^(EQUIPE\.md|README\.md|RENDU\.md|equipe/.*|docs/.*|\.github/CODEOWNERS|\.github/ISSUE_TEMPLATE/.*|\.github/pull_request_template\.md'
-          docs+='|\.github/workflows/(pr-hygiene|hygiene-rerun|review-hygiene)\.yml|scripts/(check\.sh|checks/.*|grafana-titles\.py|sync-template\.sh))$'
+          docs+='|\.github/workflows/(pr-hygiene|hygiene-rerun|review-hygiene)\.yml|scripts/(check\.sh|checks/.*|grafana-titles\.py|incident\.sh|sync-template\.sh))$'
           if ! git diff --name-only "$BASE"...HEAD | grep -Evq "$docs"; then
             echo "PR d'équipe ou de documentation : rien à vérifier"; exit 0
           fi
