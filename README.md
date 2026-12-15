@@ -175,7 +175,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 ```bash
 git switch -c chore/team-<login>
 cp equipe/_exemple.md equipe/<login>.md        # puis complétez-la
-# Remplacez VOTRE ligne dans EQUIPE.md et VOTRE placeholder @LOGIN_… dans .github/CODEOWNERS
+# Remplacez VOTRE ligne (tableau de votre rôle) dans EQUIPE.md et VOTRE placeholder @LOGIN_… dans .github/CODEOWNERS
 git add -A && git commit -m "chore(team): add <login> as <rôle>"
 git push -u origin HEAD
 gh pr create --title "chore(team): add <login> as <rôle>" --body "Refs #1"
@@ -189,12 +189,12 @@ C'est **tout le jeton** `@LOGIN_…` qui est remplacé, suffixe compris. Exemple
 | `EQUIPE.md` | `\| @LOGIN_API \| API \| Alice Martin \|` | `\| @alice-m \| API \| Alice Martin \|` |
 | fiche | `equipe/Alice.md` | `equipe/alice-m.md` |
 
-N'oubliez pas les lignes communes de CODEOWNERS (`/docs/`, `/tests/`, `/RENDU.md`) : remplacez-y **votre** placeholder aussi (sinon il reste un `@LOGIN_` sur `main`, et `hygiene` bloque ensuite **toutes** les PR de code de l'équipe).
+Chaque rôle a son propre bloc dans `EQUIPE.md` et dans `CODEOWNERS` : ne touchez qu'au vôtre, et les quatre PR se mergent sans conflit, dans n'importe quel ordre. **Équipe de 3** : la personne qui cumule remplit le tableau Plateforme avec `Plateforme, CI & Ops`, supprime le tableau CI & Ops et remplace aussi `@LOGIN_OPS` dans `CODEOWNERS`.
 
 > [!IMPORTANT]
 > Le check `hygiene` vérifie chaque PR : **tous** ses commits au format `type(scope): message` (pas de commit « Update … » fait depuis l'interface web de GitHub) et `Closes #<issue>` (ou `Refs #1`) dans la description, qui doit viser une **issue** existante. Il refuse les PR venant d'un fork. Sur une PR d'équipe, il vérifie aussi que vos logins existent sur GitHub, que **votre** login figure dans `EQUIPE.md` (sans `< >` autour du nom) et remplace **tous** vos placeholders de `CODEOWNERS`, que `equipe/<login>.md` existe, et que la PR ne fait **disparaître aucun coéquipier** (ligne ou fiche). S'il est rouge, lisez son log : il affiche le commit fautif et la commande pour corriger. La description d'une PR se modifie après coup (🌐 *Edit* sur la PR, ou `gh pr edit --body "Refs #1"`) et le check repart tout seul. Il se relance aussi tout seul après chaque merge sur `main`.
 
-Faites relire votre PR par un autre membre, puis mergez. Partez toujours de `main` à jour (`git switch main && git pull` avant `git switch -c`), jamais de la branche d'un coéquipier. Conflits sur `EQUIPE.md` ? C'est normal et formateur : `git pull --rebase origin main`, résolvez en **gardant les deux lignes** (la sienne et la vôtre), poussez. Le relecteur vérifie dans *Files changed* qu'aucune ligne d'un coéquipier ne disparaît.
+Faites relire votre PR par un autre membre, puis mergez. Partez toujours de `main` à jour (`git switch main && git pull` avant `git switch -c`), jamais de la branche d'un coéquipier. Conflit malgré tout (vous avez touché au bloc d'un autre) ? `git pull --rebase origin main`, résolvez en **gardant les deux lignes** (la sienne et la vôtre), poussez. Le relecteur vérifie dans *Files changed* qu'aucune ligne d'un coéquipier ne disparaît.
 
 > [!NOTE]
 > Sur ces PR, le workflow `ci` est **vert** : une PR qui ne touche que l'équipe ou la documentation (`EQUIPE.md`, `equipe/`, `CODEOWNERS`, `docs/`, `README.md`, `RENDU.md`) ne relance pas lint et tests. Sur les autres PR, et sur `main`, `ci` reste **rouge** tant que les briques ne sont pas codées (tests unitaires des stubs, hadolint) : c'est normal en séquences 0 et 1, seul `hygiene` est exigé.

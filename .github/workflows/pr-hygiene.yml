@@ -142,7 +142,7 @@ jobs:
           grep -qx -- "$a" <<<"$o_real" || fail "Votre login @$AUTHOR n'est pas dans .github/CODEOWNERS"
           ls equipe/ | grep -qix -- "$AUTHOR.md" || fail "Fiche equipe/$AUTHOR.md absente (nom de fichier = votre login)"
 
-          # Vos rôles (EQUIPE.md) : TOUS vos placeholders remplacés dans CODEOWNERS, lignes communes comprises
+          # Vos rôles (EQUIPE.md) : TOUS vos placeholders remplacés dans CODEOWNERS (équipe de 3 : INFRA et OPS)
           # (sinon « Placeholders @LOGIN_ restants sur main » bloque ensuite toutes les PR de code de l'équipe)
           codeowners=$(grep -Ev '^[[:space:]]*(#|$)' .github/CODEOWNERS)
           while IFS='|' read -r _ _ role name _; do
