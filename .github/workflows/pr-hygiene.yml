@@ -175,7 +175,8 @@ jobs:
           # Un membre inscrit dont la ligne de EQUIPE.md passe à un autre login (second compte, compte d'un tiers…) :
           # ses PR et reviews restent sous l'ancien login, et la note en dépend. Départ réel : « Retire @login ».
           equipe_logins() {
-            grep -E "^$1\|" | grep -Eo '^.\|[[:space:]]*@[A-Za-z0-9-]+' | grep -Eo '@[A-Za-z0-9-]+' \
+            # « _ » inclus : sinon @LOGIN_INFRA devient @LOGIN et passe pour un vrai membre
+            grep -E "^$1[|]" | grep -Eo '^.[|][[:space:]]*@[A-Za-z0-9_-]+' | grep -Eo '@[A-Za-z0-9_-]+' \
               | grep -v '^@LOGIN_' | lower | sort -u || true
           }
           old=$(git diff "$BASE"...HEAD -- EQUIPE.md | equipe_logins '-')
