@@ -81,7 +81,7 @@ jobs:
               pr | none)
                 echo "Issues ouvertes de $REPO :"
                 gh issue list -R "$REPO" --state open -L 20 --json number,title --jq '.[] | "  #\(.number) \(.title)"' || true
-                echo "Pas d'issue « Constituer l'équipe » ? Créez-la (README 0.1, étape 5), puis corrigez la description :"
+                echo "Pas d'issue « Constituer l'équipe » ? Créez-la (README 0.1, étape 4), puis corrigez la description :"
                 echo "  gh pr edit ${PR_NUMBER} --body \"Refs #<numéro de l'issue>\"   (le check repart tout seul)" ;;
             esac
           done

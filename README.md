@@ -137,8 +137,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 
 1. 🌐 Sur la page de ce modèle : **`Use this template`** → **`Create a new repository`** → owner : votre compte, visibilité **Public** → **Create**. Pas de *New repository* vide ni de copie à la main : le dépôt doit contenir le code, les workflows et `CODEOWNERS` du modèle.
 2. 🌐 *Settings → Collaborators* : ajoutez les autres membres (rôle **Write**). L'enseignant n'a pas besoin d'accès : le dépôt est public, il le note à partir de son historique.
-3. 🌐 Dans le README, remplacez `<owner>/<repo>` du badge (dans une PR, plus tard).
-4. 💻 Protégez `main` (PR obligatoire, 1 review, règles d'équipe vérifiées) depuis un Codespace sur ce dépôt :
+3. 💻 Protégez `main` (PR obligatoire, 1 review, règles d'équipe vérifiées) depuis un Codespace sur ce dépôt :
    ```bash
    gh api -X PUT "repos/{owner}/{repo}/branches/main/protection" --input - <<'EOF'
    {
@@ -151,7 +150,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
    ```
    > [!NOTE]
    > Pour l'instant seul `hygiene` est exigé : la CI complète (`ci-ok`) ne peut pas être verte tant que les briques ne sont pas codées. Vous l'ajouterez en **séquence 2**. Le check n'est proposé par GitHub qu'après une première exécution du workflow. Si l'appel échoue (dépôt privé sans offre Team, ou token du Codespace sans droit admin : `Resource not accessible by integration`), faites-le dans 🌐 *Settings → Branches → Add classic branch protection rule* (cochez *Require a pull request*, 1 approbation, *Require status checks* → `hygiene`), ou connectez-vous avec votre propre compte : `unset GITHUB_TOKEN && gh auth login`, puis relancez la commande.
-5. 💻 Créez l'issue à laquelle se rattachent les PR de la séquence 0 (elles contiendront `Refs #1`), **avant que quiconque n'ouvre de PR** : sinon le n° 1 est pris par une PR et `hygiene` refuse `Refs #1` :
+4. 💻 Créez l'issue à laquelle se rattachent les PR de la séquence 0 (elles contiendront `Refs #1`), **avant que quiconque n'ouvre de PR** : sinon le n° 1 est pris par une PR et `hygiene` refuse `Refs #1` :
    ```bash
    gh issue create --title "Constituer l'équipe" --body "Chaque membre ajoute sa ligne dans EQUIPE.md, son placeholder CODEOWNERS et sa fiche equipe/<login>.md."
    ```
@@ -370,7 +369,8 @@ Vous déclenchez **vous-mêmes** une panne tirée au sort dans votre « producti
 
 1. 💻 `git switch main && git pull && git tag -a v1.0.0 -m "v1.0.0" && git push origin v1.0.0`
 2. 🌐 La CI publie les images `1.0.0` sur GHCR. Créez la **release** : *Releases → Draft a new release* → `v1.0.0` → *Generate release notes*, complétez (ce qui marche, limites connues, contributeurs).
-3. **Démo de 3 min** à l'enseignant : un upload, son statut, le dashboard, le badge vert, et une PR dont vous êtes fiers.
+3. 💻 Faites afficher l'état de votre CI en haut du README : à la ligne 3 (le badge `ci`), remplacez les **deux** `<owner>/<repo>` par `votre-compte/votre-dépôt` (ex. `alice/pipeline-evenementiel`, tel qu'il apparaît dans l'URL du dépôt), dans une PR `docs(docs): …` (avec une issue et `Closes #…`, comme d'habitude). Une fois mergée, le badge s'affiche en vert si la CI de `main` passe.
+4. **Démo de 3 min** à l'enseignant : un upload, son statut, le dashboard, le badge vert, et une PR dont vous êtes fiers.
 
 > ✅ **Checkpoint final** — `./scripts/check.sh all`
 

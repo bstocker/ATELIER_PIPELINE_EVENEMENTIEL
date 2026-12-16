@@ -25,6 +25,12 @@ logins_valid() {
   [ "$(tr '[:upper:]' '[:lower:]' <<<"$o" | sort -u)" = "$(tr '[:upper:]' '[:lower:]' <<<"$m" | sort -u)" ]
 }
 logins_exist() { local l; for l in $(team_logins); do gh api "users/$l" --silent || return 1; done; }
+# Badge CI du README (ligne contenant badge.svg) : placeholder remplacé, et pointe vers ce dépôt si on le connaît
+badge_line() { grep -m1 'actions/workflows/ci.yml/badge.svg' README.md; }
+badge_ok() {
+  local l; l=$(badge_line) && [ -n "$l" ] && ! grep -q '<owner>\|<repo>' <<<"$l" || return 1
+  [ -z "${REPO:-}" ] || grep -qi "github.com/$REPO/actions" <<<"$l"
+}
 tag_v1() { git tag -l v1.0.0 | grep -q . || git ls-remote --tags origin v1.0.0 2>/dev/null | grep -q .; }
 
 gh_ready() { command -v gh >/dev/null && gh auth status >/dev/null 2>&1 && REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null); }
@@ -70,6 +76,9 @@ check_team() {
   check "CODEOWNERS sans placeholder @LOGIN_" ".github/CODEOWNERS" codeowners_ok
   check "Logins au format @login, mêmes membres dans CODEOWNERS et EQUIPE.md" \
     "le jeton entier devient @<login exact> : pas @alice_API, ni un prénom, ni un login sans @" logins_valid
+  gh_ready || true
+  check "Badge CI du README pointant vers ce dépôt" \
+    "README ligne 3 : les deux adresses du badge doivent contenir ${REPO:-votre-compte/votre-dépôt} au lieu de <owner>/<repo> (README, séquence 5)" badge_ok
   check "Tag v1.0.0 présent" "git tag v1.0.0 && git push origin v1.0.0" tag_v1
   if gh_ready; then
     check "Chaque login de EQUIPE.md existe sur GitHub" "faute de frappe ? gh api users/<login>" logins_exist
