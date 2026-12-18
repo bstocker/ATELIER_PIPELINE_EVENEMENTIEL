@@ -17,8 +17,8 @@ permissions:
 
 jobs:
   guard:
-    # pas à la création du dépôt (« Use this template »)
-    if: ${{ !github.event.created }}
+    # pas à la création du dépôt (« Use this template »), ni dans le modèle lui-même
+    if: ${{ !github.event.created && !github.event.repository.is_template }}
     runs-on: ubuntu-24.04
     steps:
       - name: Changement de main passé par une PR relue et verte
