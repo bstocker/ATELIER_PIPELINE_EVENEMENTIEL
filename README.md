@@ -4,6 +4,9 @@
 
 > **Équipes :** 4 étudiants (3 possible) · **Environnement :** GitHub Codespaces uniquement
 
+> [!CAUTION]
+> **Un seul dépôt par équipe**, créé par le rôle CI & Ops avec **`Use this template`** (séquence 0.1). **Pas de `Fork`** : sur un fork, GitHub désactive les issues et les Actions, et aucune vérification de l'atelier ne tourne. Les autres membres ne créent pas de dépôt : ils sont invités comme collaborateurs.
+
 Votre équipe va construire, sécuriser, observer et mettre en production une **mini-plateforme de traitement de fichiers pilotée par événements**, sur une infrastructure AWS **émulée localement par [Floci](https://github.com/floci-io/floci)** (le remplaçant libre de LocalStack).
 
 Chaque membre possède **une brique** et en est responsable. Aucune brique ne fonctionne seule : le système ne passe au vert que si **toute l'équipe** a livré, relu et intégré son travail.
@@ -135,7 +138,7 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 
 ### 0.1 Le dépôt de l'équipe (une seule personne : le rôle CI & Ops)
 
-1. 🌐 Sur la page de ce modèle : **`Use this template`** → **`Create a new repository`** → owner : votre compte, visibilité **Public** → **Create**. Pas de *New repository* vide ni de copie à la main : le dépôt doit contenir le code, les workflows et `CODEOWNERS` du modèle.
+1. 🌐 Sur la page de ce modèle : **`Use this template`** → **`Create a new repository`** → owner : votre compte, visibilité **Public** → **Create**. Pas de *Fork* (le dépôt afficherait « forked from … » sous son nom), ni de *New repository* vide, ni de copie à la main : le dépôt doit contenir le code, les workflows et `CODEOWNERS` du modèle.
 2. 🌐 *Settings → Collaborators* : ajoutez les autres membres (rôle **Write**). L'enseignant n'a pas besoin d'accès : le dépôt est public, il le note à partir de son historique.
 3. 💻 Protégez `main` (PR obligatoire, 1 review, règles d'équipe vérifiées) depuis un Codespace sur ce dépôt :
    ```bash
