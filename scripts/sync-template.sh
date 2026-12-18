@@ -27,6 +27,7 @@ FILES=(
   .github/workflows/pr-hygiene.yml
   .github/workflows/hygiene-rerun.yml
   .github/workflows/review-hygiene.yml
+  .github/workflows/main-guard.yml
   .github/ISSUE_TEMPLATE
   .github/pull_request_template.md
   scripts/check.sh

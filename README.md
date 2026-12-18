@@ -104,7 +104,7 @@ grep -rn "TODO(api)" .        # remplacez api par votre rôle
 1. **Un rôle = un propriétaire.** `.github/CODEOWNERS` attribue chaque dossier ; vous pouvez toucher aux fichiers des autres, mais c'est **leur** review qui compte.
 2. **Interdiction de pousser sur `main`.** Une branche par tâche (`feat/api-upload`, `fix/worker-dlq`…), puis une Pull Request.
 3. **Chaque PR** : remplit le template, contient `Closes #<issue>` (une **issue**, pas le numéro d'une PR), a **≥ 1 review approuvée** et une **CI verte** avant le merge.
-   **Aucun merge sans relecture**, même pour le propriétaire du dépôt : il est *Admin* et GitHub lui propose de contourner la protection (case *« Merge without waiting for requirements to be met »*, ou `gh pr merge --admin`). **Ne le faites jamais** : chaque PR mergée sans approbation d'un coéquipier est signalée à l'enseignant.
+   **Aucun merge sans relecture**, même pour le propriétaire du dépôt : il est *Admin* et GitHub lui propose de contourner la protection (case *« Merge without waiting for requirements to be met »*, ou `gh pr merge --admin`). **Ne le faites jamais** : chaque PR mergée sans approbation d'un coéquipier, ou avec `hygiene` rouge, ouvre automatiquement une issue « ⚠️ main mal protégée » (workflow `main-guard`) et est visible par l'enseignant.
 
    <details><summary>Comment faire relire une PR ?</summary>
 
