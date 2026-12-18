@@ -68,16 +68,20 @@ jobs:
           contournée (case *« Merge without waiting for requirements to be met »* ou \`gh pr merge --admin\`).
           Ces merges sont visibles dans l'historique et comptent dans la note (README, *Règles du jeu*, règle 3).
 
-          ## Que faire (rôle CI & Ops)
+          ## Que faire
 
-          1. Vérifier la protection : 🌐 *Settings → Branches*. Il faut une règle sur \`main\` avec
+          **Pas de *Revert*, pas de PR fermée** : le travail mergé n'est pas en cause, c'est la protection
+          de \`main\` qui manque. Un *Revert* serait lui aussi mergé sans relecture.
+
+          1. Le propriétaire du dépôt (seul à avoir les droits) vérifie la protection : 🌐 *Settings → Branches*.
+             Il faut une règle sur \`main\` avec
              *Require a pull request* (1 approbation) et *Require status checks* → \`hygiene\`
              (et \`ci-ok\` à partir de la séquence 2).
           2. Si elle manque, la créer : README, séquence 0.1, étape 3.
           3. Si elle existe, quelqu'un l'a contournée : en parler à l'équipe. Ne jamais cocher la case
              de contournement ni utiliser \`--admin\`.
-          4. Ne pas annuler le merge. Pour une PR mergée sans relecture, un coéquipier la relit après coup
-             et laisse son avis en commentaire sur la PR.
+          4. Pour une PR mergée sans relecture, un coéquipier la relit après coup et laisse son avis
+             en commentaire sur la PR.
 
           Fermez cette issue quand la protection est en place.
           EOF
@@ -98,6 +102,6 @@ jobs:
           fi
           if [ -n "$pr" ]; then
             gh pr comment "$pr" -R "$REPO" \
-              --body "⚠️ Mergée sans relecture d'un coéquipier ou avec \`hygiene\` rouge : voir l'issue « main mal protégée »." ||
+              --body "⚠️ Mergée sans relecture ou avec \`hygiene\` rouge : voir l'issue « main mal protégée » (pas de *Revert*)." ||
               true
           fi
