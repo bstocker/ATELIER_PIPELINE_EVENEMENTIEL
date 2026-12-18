@@ -217,6 +217,10 @@ jobs:
           if grep -q '☐' <<<"$line"; then
             echo "::error::docs/CONTRAT.md : chaque rôle coche sa case « Validé par » (☐ → ☑) avant le merge"
             echo "$line"
+            echo "Chacun son tour, par un commit sur la branche de CETTE PR (README 0.4, étape 3) :"
+            echo "  git fetch origin && git switch $GITHUB_HEAD_REF && git pull"
+            echo "  sed -i 's/API ☐/API ☑/' docs/CONTRAT.md    # ou Worker, Plateforme, Ops (pour CI & Ops)"
+            echo "  git add docs/CONTRAT.md && git commit -m \"docs(docs): validate contract for API\" && git push"
             exit 1
           fi
           echo "✅ Contrat validé par tous les rôles"

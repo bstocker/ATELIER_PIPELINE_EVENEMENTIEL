@@ -207,7 +207,15 @@ Faites relire votre PR par un autre membre, puis mergez. Partez toujours de `mai
 
 1. 🌐 **Une seule personne** crée l'issue : *Issues → New issue →* **📜 Contrat d'interface**. Les autres la **commentent**, sans en créer une autre.
 2. Ensemble, remplissez `docs/CONTRAT.md` (bucket, queue, DLQ, table, format du message SQS, item DynamoDB, routes, métriques, secrets). Une personne ouvre la PR, **chacun la relit**.
-3. Chaque membre commente l'issue « ✅ validé pour le rôle … » et coche **sa** case « Validé par » dans `docs/CONTRAT.md` (☐ → ☑). La PR `Closes #<issue>` : ne la mergez qu'une fois les **4 rôles** validés.
+3. Chaque membre commente l'issue « ✅ validé pour le rôle … » et coche **sa** case « Validé par » dans `docs/CONTRAT.md` (☐ → ☑), par un commit **sur la branche de la PR du contrat** (pas une nouvelle PR), chacun son tour :
+
+   ```bash
+   git fetch origin && git switch <branche-de-la-PR> && git pull
+   sed -i 's/API ☐/API ☑/' docs/CONTRAT.md      # ou Worker, Plateforme, Ops (pour CI & Ops) à la place de API
+   git add docs/CONTRAT.md && git commit -m "docs(docs): validate contract for API" && git push
+   ```
+
+   🌐 Depuis le site (PR → *Files changed* → … → *Edit file*), remplacez le message proposé « Update CONTRAT.md » par `docs(docs): validate contract for <rôle>`, sinon `hygiene` refuse le commit. La PR `Closes #<issue>` : ne la mergez qu'une fois les **4 rôles** validés.
 4. Créez une **issue par grosse tâche** de chaque rôle (au moins 4 au total) : elles seront fermées par vos PR.
 
 > [!IMPORTANT]
