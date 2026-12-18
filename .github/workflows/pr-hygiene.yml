@@ -199,6 +199,7 @@ jobs:
           done
 
           [ "$err" = 0 ] && echo "✅ Logins valides et cohérents"
+          [ "$err" = 0 ] || echo "Dans votre Codespace, sur votre branche : ./scripts/verifie-inscription.sh (détail et commande suivante)"
           exit "$err"
 
       - name: "Contrat : validé par les 4 rôles"
@@ -221,6 +222,7 @@ jobs:
             echo "  git fetch origin && git switch $GITHUB_HEAD_REF && git pull"
             echo "  sed -i 's/API ☐/API ☑/' docs/CONTRAT.md    # ou Worker, Plateforme, Ops (pour CI & Ops)"
             echo "  git add docs/CONTRAT.md && git commit -m \"docs(docs): validate contract for API\" && git push"
+            echo "Ou, dans votre Codespace : ./scripts/verifie-contrat.sh (les commandes exactes pour votre rôle)"
             exit 1
           fi
           echo "✅ Contrat validé par tous les rôles"

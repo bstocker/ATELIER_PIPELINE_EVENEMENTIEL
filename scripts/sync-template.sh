@@ -35,6 +35,8 @@ FILES=(
   scripts/grafana-titles.py
   scripts/incident.sh
   scripts/sync-template.sh
+  scripts/verifie-inscription.sh
+  scripts/verifie-contrat.sh
   docs/DEPANNAGE.md
   docs/INCIDENT.md
 )

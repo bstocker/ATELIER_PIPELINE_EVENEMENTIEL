@@ -182,6 +182,9 @@ git push -u origin HEAD
 gh pr create --title "chore(team): add <login> as <rôle>" --body "Refs #1"
 ```
 
+> [!TIP]
+> **Avant chaque commande `git commit`, `git push` ou `gh pr create`**, lancez `./scripts/verifie-inscription.sh`. Il ne modifie rien : il relit vos 3 fichiers, vos commits et votre PR, signale ce que `hygiene` refuserait (`@` oublié, placeholder restant, fichier en trop, ligne d'un coéquipier effacée, mauvais `Refs #`…) et affiche la prochaine commande à taper.
+
 C'est **tout le jeton** `@LOGIN_…` qui est remplacé, suffixe compris. Exemple pour `alice-m`, rôle API :
 
 | Fichier | ❌ Faux | ✅ Juste |
@@ -214,6 +217,8 @@ Faites relire votre PR par un autre membre, puis mergez. Partez toujours de `mai
    sed -i 's/API ☐/API ☑/' docs/CONTRAT.md      # ou Worker, Plateforme, Ops (pour CI & Ops) à la place de API
    git add docs/CONTRAT.md && git commit -m "docs(docs): validate contract for API" && git push
    ```
+
+   💻 `./scripts/verifie-contrat.sh` (il ne modifie rien) trouve la PR du contrat, vérifie votre branche, votre case et les commits, et affiche les commandes exactes pour **votre** rôle.
 
    🌐 Depuis le site (PR → *Files changed* → … → *Edit file*), remplacez le message proposé « Update CONTRAT.md » par `docs(docs): validate contract for <rôle>`, sinon `hygiene` refuse le commit. La PR `Closes #<issue>` : ne la mergez qu'une fois les **4 rôles** validés.
 4. Créez une **issue par grosse tâche** de chaque rôle (au moins 4 au total) : elles seront fermées par vos PR.

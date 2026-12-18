@@ -54,6 +54,7 @@ Commencez toujours par : `docker compose ps -a` puis `docker compose logs <servi
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
+| Je ne sais pas pourquoi `pr-hygiene` est rouge sur ma PR d'inscription ou de contrat | — | `./scripts/verifie-inscription.sh` (séquence 0.3) ou `./scripts/verifie-contrat.sh` (0.4) : ils ne modifient rien, disent ce qui ne va pas et affichent la commande suivante |
 | `pr-hygiene` rouge : commits non conformes | message hors convention | `git rebase -i origin/main` → `reword` → `git push --force-with-lease` |
 | `pr-hygiene` rouge : `Closes #` absent | description de PR (ligne du template non remplie, `Closes #NUMERO_5`…) | éditer la description : `Closes #12` (chiffres seuls), le job se relance |
 | `pr-hygiene` rouge : « #N est une Pull Request » | le numéro de la PR au lieu de celui de l'issue | `Closes #<numéro de l'issue>` (onglet *Issues*) ; séquence 0 : `Refs #1` |
