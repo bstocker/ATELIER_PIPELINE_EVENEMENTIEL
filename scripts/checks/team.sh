@@ -31,6 +31,7 @@ badge_ok() {
   local l; l=$(badge_line) && [ -n "$l" ] && ! grep -q '<owner>\|<repo>' <<<"$l" || return 1
   [ -z "${REPO:-}" ] || grep -qi "github.com/$REPO/actions" <<<"$l"
 }
+not_a_fork() { [ "$(gh api "repos/$REPO" -q .fork 2>/dev/null)" = false ]; }
 tag_v1() { git tag -l v1.0.0 | grep -q . || git ls-remote --tags origin v1.0.0 2>/dev/null | grep -q .; }
 
 gh_ready() { command -v gh >/dev/null && gh auth status >/dev/null 2>&1 && REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null); }
@@ -82,6 +83,8 @@ check_team() {
   check "Tag v1.0.0 présent" "git tag v1.0.0 && git push origin v1.0.0" tag_v1
   if gh_ready; then
     check "Chaque login de EQUIPE.md existe sur GitHub" "faute de frappe ? gh api users/<login>" logins_exist
+    check "Dépôt créé avec « Use this template » (pas un fork)" \
+      "fork : issues et Actions coupées, PR vers le modèle. Recréez le dépôt (README 0.1)" not_a_fork
     check "≥ 4 issues fermées par une PR (Closes #…)" "« Closes #12 » dans la description de PR" issues_closed_by_pr
     if gh api "repos/$REPO/branches/main/protection" >/dev/null 2>&1 || gh api "repos/$REPO/rules/branches/main" >/dev/null 2>&1; then
       check "main protégée (PR obligatoire)" "voir README, séquence 0 (gh api …/protection)" branch_protected

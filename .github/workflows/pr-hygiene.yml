@@ -292,7 +292,9 @@ jobs:
           git fetch -q origin "$BASE_REF"
           docs='^(EQUIPE\.md|README\.md|RENDU\.md|equipe/.*|docs/.*|\.github/CODEOWNERS|\.github/ISSUE_TEMPLATE/.*|\.github/pull_request_template\.md'
           docs+='|\.github/workflows/(pr-hygiene|hygiene-rerun|review-hygiene)\.yml|scripts/(check\.sh|checks/.*|grafana-titles\.py|incident\.sh|sync-template\.sh))$'
-          if ! git diff --name-only "$BASE"...HEAD | grep -Evq "$docs"; then
+          # quotePath=false : un fichier « Validé » s'affiche tel quel, pas "Valid\303\251"
+          code=$(git -c core.quotePath=false diff --name-only "$BASE"...HEAD | grep -Ev "$docs" || true)
+          if [ -z "$code" ]; then
             echo "PR d'équipe ou de documentation : rien à vérifier"; exit 0
           fi
           line=$(git show FETCH_HEAD:docs/CONTRAT.md 2>/dev/null | grep -m1 'Validé par' || true)
@@ -302,4 +304,11 @@ jobs:
           echo "::error::Contrat d'interface non validé sur main : mergez d'abord la PR de docs/CONTRAT.md (README 0.4), puis le code"
           echo "main : ${line:-ligne « Validé par » absente de docs/CONTRAT.md}"
           echo "Le check se relance tout seul quand le contrat est mergé (workflow hygiene-rerun)."
+          echo "Fichiers de cette PR qui en font une PR de code :"
+          sed 's/^/  - /' <<<"$code"
+          if git diff --name-only "$BASE"...HEAD | grep -Eq '^(EQUIPE\.md|equipe/|\.github/CODEOWNERS)'; then
+            echo "::error::PR d'inscription ? Ces fichiers n'ont rien à y faire (souvent un « git add -A ») : retirez-les de la branche"
+            while read -r f; do printf '  git rm --cached -- %q\n' "$f"; done <<<"$code"
+            echo "  git commit -m \"chore(team): remove stray files\" && git push"
+          fi
           exit 1

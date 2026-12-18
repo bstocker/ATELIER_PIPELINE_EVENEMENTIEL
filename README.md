@@ -175,7 +175,9 @@ Dans les consignes : 💻 = terminal de **votre** Codespace · 🌐 = site githu
 git switch -c chore/team-<login>
 cp equipe/_exemple.md equipe/<login>.md        # puis complétez-la
 # Remplacez VOTRE ligne (tableau de votre rôle) dans EQUIPE.md et VOTRE placeholder @LOGIN_… dans .github/CODEOWNERS
-git add -A && git commit -m "chore(team): add <login> as <rôle>"
+git add EQUIPE.md .github/CODEOWNERS equipe/<login>.md   # ces 3 fichiers seulement, jamais « git add -A » ni « git add . »
+git status                                     # rien d'autre ne doit être « to be committed »
+git commit -m "chore(team): add <login> as <rôle>"
 git push -u origin HEAD
 gh pr create --title "chore(team): add <login> as <rôle>" --body "Refs #1"
 ```

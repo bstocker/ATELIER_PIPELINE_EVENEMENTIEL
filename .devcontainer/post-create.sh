@@ -31,4 +31,9 @@ python3 -m venv "$HOME/.cache/atelier-check-venv"
 "$HOME/.cache/atelier-check-venv/bin/pip" install -q -r api/requirements-dev.txt -r worker/requirements-dev.txt
 
 chmod +x scripts/*.sh tests/e2e.sh infra/init/*.sh
+# Fork au lieu de « Use this template » : issues et Actions coupées, PR vers le dépôt modèle
+if [ -n "${GITHUB_REPOSITORY:-}" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY" -q .fork 2>/dev/null || true)" = true ]; then
+  echo "⚠️  $GITHUB_REPOSITORY est un FORK. Recréez le dépôt avec « Use this template » → « Create a new repository » (README 0.1),"
+  echo "    puis supprimez ce fork (Settings → Danger Zone). Dans un fork, les issues et les checks ne fonctionnent pas."
+fi
 echo "✅ Codespace prêt. Étape suivante : docker compose up -d --build"

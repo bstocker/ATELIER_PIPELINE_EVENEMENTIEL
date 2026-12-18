@@ -7,6 +7,8 @@ __pycache__/
 *.tar
 .env
 rapports/
+# généré par le Codespace (Dev Containers) : ne pas le commiter
+.devcontainer/devcontainer-lock.json
 # sauvegardes d'éditeurs (nano, vim, emacs)
 *.save
 *.swp
